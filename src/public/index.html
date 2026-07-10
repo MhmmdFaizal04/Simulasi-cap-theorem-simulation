@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CAP Theorem — Distributed Database Simulation</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<!-- ── HEADER ─────────────────────────────────── -->
+<header>
+  <div class="header-left">
+    <h1>CAP Theorem</h1>
+    <span class="subtitle">Distributed Database Cluster Simulation</span>
+  </div>
+  <div class="header-right">
+    <div class="mode-toggle">
+      <button id="btn-cp" class="mode-btn active" onclick="setMode('CP')">CP Mode</button>
+      <button id="btn-ap" class="mode-btn"        onclick="setMode('AP')">AP Mode</button>
+    </div>
+    <div class="live-indicator"><span class="dot"></span> LIVE</div>
+  </div>
+</header>
+
+<!-- ── CAP BADGE BAR ──────────────────────────── -->
+<div class="cap-bar">
+  <div class="cap-pill" id="pill-c">
+    <span class="cap-letter">C</span>
+    <span>Consistency</span>
+    <span class="cap-status" id="status-c">GUARANTEED</span>
+  </div>
+  <div class="cap-pill" id="pill-a">
+    <span class="cap-letter">A</span>
+    <span>Availability</span>
+    <span class="cap-status" id="status-a">SACRIFICED</span>
+  </div>
+  <div class="cap-pill always-on" id="pill-p">
+    <span class="cap-letter">P</span>
+    <span>Partition Tolerance</span>
+    <span class="cap-status">ALWAYS ON</span>
+  </div>
+</div>
+
+<!-- ── MAIN GRID ──────────────────────────────── -->
+<main>
+
+  <!-- LEFT: Cluster Topology -->
+  <section class="panel" id="panel-cluster">
+    <div class="panel-header">
+      <h2>Cluster Topology</h2>
+      <span id="cluster-summary">5 nodes · leader: node-1</span>
+    </div>
+
+    <div class="cluster-canvas" id="cluster-canvas">
+      <!-- Nodes rendered by JS -->
+    </div>
+
+    <div class="partition-legend">
+      <span class="legend-dot online"></span>Online
+      <span class="legend-dot partitioned"></span>Partitioned
+      <span class="legend-dot offline"></span>Offline
+      <span class="legend-dot leader"></span>Leader
+    </div>
+  </section>
+
+  <!-- CENTER: Controls -->
+  <section class="panel" id="panel-controls">
+    <div class="panel-header"><h2>Operations</h2></div>
+
+    <!-- Write -->
+    <div class="control-group">
+      <label>Write Data</label>
+      <div class="input-row">
+        <input id="write-key"   type="text" placeholder="key  e.g. user:1" />
+        <input id="write-value" type="text" placeholder="value  e.g. Budi" />
+      </div>
+      <div class="input-row">
+        <select id="write-level">
+          <option value="">-- Consistency Level --</option>
+          <option value="ONE">ONE (fastest)</option>
+          <option value="TWO">TWO</option>
+          <option value="QUORUM" selected>QUORUM (default)</option>
+          <option value="ALL">ALL (strongest)</option>
+        </select>
+        <button class="btn-primary" onclick="doWrite()">WRITE</button>
+      </div>
+    </div>
+
+    <!-- Read -->
+    <div class="control-group">
+      <label>Read Data</label>
+      <div class="input-row">
+        <input id="read-key"  type="text" placeholder="key  e.g. user:1" />
+        <select id="read-node">
+          <option value="">-- Any node --</option>
+        </select>
+        <button class="btn-secondary" onclick="doRead()">READ</button>
+      </div>
+      <button class="btn-ghost" onclick="doReadAll()" style="width:100%;margin-top:6px">READ ALL NODES (compare consistency)</button>
+    </div>
+
+    <!-- Partition / Heal -->
+    <div class="control-group">
+      <label>Network Control</label>
+      <div class="node-buttons" id="node-action-buttons">
+        <!-- rendered by JS -->
+      </div>
+      <div class="input-row" style="margin-top:8px">
+        <button class="btn-danger"   onclick="doPartitionAll()">Simulate Network Partition</button>
+        <button class="btn-success"  onclick="doHealAll()">Heal All Partitions</button>
+      </div>
+    </div>
+
+    <!-- Scenarios -->
+    <div class="control-group">
+      <label>Quick Scenarios</label>
+      <div class="scenario-grid">
+        <button class="btn-scenario" onclick="runScenario('cp-demo')">CP Demo</button>
+        <button class="btn-scenario" onclick="runScenario('ap-demo')">AP Demo</button>
+        <button class="btn-scenario" onclick="runScenario('split-brain')">Split-Brain</button>
+        <button class="btn-scenario" onclick="runScenario('cascading')">Cascading Fail</button>
+        <button class="btn-scenario" onclick="runScenario('vc-demo')">Vector Clock</button>
+        <button class="btn-scenario btn-reset" onclick="runScenario('reset')">Reset All</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- RIGHT: Data State per Node -->
+  <section class="panel" id="panel-data">
+    <div class="panel-header">
+      <h2>Node Data State</h2>
+      <span id="consistency-badge" class="badge badge-ok">CONSISTENT</span>
+    </div>
+    <div id="node-data-list">
+      <!-- rendered by JS -->
+    </div>
+  </section>
+
+</main>
+
+<!-- ── BOTTOM: Operation Log + Stats ─────────── -->
+<div class="bottom-grid">
+
+  <!-- Operation Log -->
+  <div class="panel" id="panel-log">
+    <div class="panel-header">
+      <h2>Operation Log</h2>
+      <button class="btn-ghost small" onclick="clearLog()">Clear</button>
+    </div>
+    <div id="op-log"></div>
+  </div>
+
+  <!-- Result Panel -->
+  <div class="panel" id="panel-result">
+    <div class="panel-header"><h2>Last Response</h2></div>
+    <pre id="result-box">{}</pre>
+  </div>
+
+  <!-- Vector Clock -->
+  <div class="panel" id="panel-vc">
+    <div class="panel-header"><h2>Vector Clocks</h2></div>
+    <div id="vc-display">
+      <div class="vc-note">Run "Vector Clock" scenario to see clock progression</div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ── TOOLTIP ────────────────────────────────── -->
+<div id="tooltip" class="tooltip" style="display:none"></div>
+
+<script src="app.js"></script>
+</body>
+</html>

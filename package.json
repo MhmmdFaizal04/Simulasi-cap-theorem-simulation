@@ -1,0 +1,23 @@
+{
+  "name": "cap-theorem-simulation",
+  "version": "1.0.0",
+  "description": "Simulasi CAP Theorem: Consistency, Availability, Partition Tolerance pada sistem terdistribusi",
+  "main": "src/app.js",
+  "scripts": {
+    "start": "node src/app.js",
+    "dev": "nodemon src/app.js"
+  },
+  "keywords": ["cap-theorem", "distributed-systems", "consistency", "availability", "partition-tolerance", "vector-clock", "quorum"],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "cors": "^2.8.5",
+    "dotenv": "^16.3.1",
+    "express": "^4.18.2",
+    "morgan": "^1.10.0",
+    "uuid": "^9.0.0"
+  },
+  "devDependencies": {
+    "nodemon": "^3.0.1"
+  }
+}

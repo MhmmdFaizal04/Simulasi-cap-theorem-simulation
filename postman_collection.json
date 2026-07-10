@@ -1,0 +1,161 @@
+{
+  "info": {
+    "_postman_id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+    "name": "CAP Theorem Simulation API",
+    "description": "Simulasi CAP Theorem: CP System, AP System, Consistency Levels, Vector Clock, Network Partition",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [{ "key": "baseUrl", "value": "http://localhost:3000", "type": "string" }],
+  "item": [
+    {
+      "name": "Overview",
+      "item": [
+        { "name": "GET - API Overview", "request": { "method": "GET", "header": [], "url": { "raw": "{{baseUrl}}/", "host": ["{{baseUrl}}"], "path": ["/"] } }, "response": [] },
+        { "name": "GET - CAP Comparison", "request": { "method": "GET", "header": [], "url": { "raw": "{{baseUrl}}/api/stats/comparison", "host": ["{{baseUrl}}"], "path": ["api","stats","comparison"] } }, "response": [] },
+        { "name": "GET - Dashboard Stats", "request": { "method": "GET", "header": [], "url": { "raw": "{{baseUrl}}/api/stats", "host": ["{{baseUrl}}"], "path": ["api","stats"] } }, "response": [] },
+        { "name": "POST - Reset All Systems", "request": { "method": "POST", "header": [], "url": { "raw": "{{baseUrl}}/api/stats/reset-all", "host": ["{{baseUrl}}"], "path": ["api","stats","reset-all"] } }, "response": [] }
+      ]
+    },
+    {
+      "name": "CP System (Consistency + Partition Tolerance)",
+      "item": [
+        { "name": "GET - CP Status", "request": { "method": "GET", "header": [], "url": { "raw": "{{baseUrl}}/api/cp", "host": ["{{baseUrl}}"], "path": ["api","cp"] } }, "response": [] },
+        { "name": "GET - CP Full Demo (MUST RUN FIRST)", "request": { "method": "GET", "header": [], "url": { "raw": "{{baseUrl}}/api/cp/demo", "host": ["{{baseUrl}}"], "path": ["api","cp","demo"] } }, "response": [] },
+        {
+          "name": "POST - Write (requires quorum)",
+          "request": { "method": "POST", "header": [{"key":"Content-Type","value":"application/json"}], "body": { "mode": "raw", "raw": "{\n  \"key\": \"product:1\",\n  \"value\": \"Laptop Pro v1\"\n}", "options": {"raw":{"language":"json"}} }, "url": { "raw": "{{baseUrl}}/api/cp/write", "host": ["{{baseUrl}}"], "path": ["api","cp","write"] } },
+          "response": []
+        },
+        { "name": "GET - Read from leader (strong consistency)", "request": { "method": "GET", "header": [], "url": { "raw": "{{baseUrl}}/api/cp/read/product:1", "host": ["{{baseUrl}}"], "path": ["api","cp","read","product:1"] } }, "response": [] },
+        { "name": "GET - Read All Nodes (compare consistency)", "request": { "method": "GET", "header": [], "url": { "raw": "{{baseUrl}}/api/cp/read-all/product:1", "host": ["{{baseUrl}}"], "path": ["api","cp","read-all","product:1"] } }, "response": [] },
+        {
+          "name": "POST - Partition node-3 (quorum still met)",
+          "request": { "method": "POST", "header": [], "url": { "raw": "{{baseUrl}}/api/cp/partition/node-3", "host": ["{{baseUrl}}"], "path": ["api","cp","partition","node-3"] } },
+          "response": []
+        },
+        {
+          "name": "POST - Write after partition (SHOULD SUCCEED - quorum=3/5)",
+          "request": { "method": "POST", "header": [{"key":"Content-Type","value":"application/json"}], "body": { "mode": "raw", "raw": "{\n  \"key\": \"product:1\",\n  \"value\": \"Laptop Pro v2 during partition\"\n}", "options": {"raw":{"language":"json"}} }, "url": { "raw": "{{baseUrl}}/api/cp/write", "host": ["{{baseUrl}}"], "path": ["api","cp","write"] } },
+          "response": []
+        },
+        {
+          "name": "POST - Partition node-4 (quorum BROKEN - only 2 of 5 remain)",
+          "request": { "method": "POST", "header": [], "url": { "raw": "{{baseUrl}}/api/cp/partition/node-4", "host": ["{{baseUrl}}"], "path": ["api","cp","partition","node-4"] } },
+          "response": []
+        },
+        {
+          "name": "POST - Write with broken quorum (SHOULD BE REJECTED)",
+          "request": { "method": "POST", "header": [{"key":"Content-Type","value":"application/json"}], "body": { "mode": "raw", "raw": "{\n  \"key\": \"product:1\",\n  \"value\": \"Should FAIL - quorum not met\"\n}", "options": {"raw":{"language":"json"}} }, "url": { "raw": "{{baseUrl}}/api/cp/write", "host": ["{{baseUrl}}"], "path": ["api","cp","write"] } },
+          "response": []
+        },
+        { "name": "POST - Heal node-3", "request": { "method": "POST", "header": [], "url": { "raw": "{{baseUrl}}/api/cp/heal/node-3", "host": ["{{baseUrl}}"], "path": ["api","cp","heal","node-3"] } }, "response": [] },
+        { "name": "POST - Reset CP", "request": { "method": "POST", "header": [], "url": { "raw": "{{baseUrl}}/api/cp/reset", "host": ["{{baseUrl}}"], "path": ["api","cp","reset"] } }, "response": [] }
+      ]
+    },
+    {
+      "name": "AP System (Availability + Partition Tolerance)",
+      "item": [
+        { "name": "GET - AP Status", "request": { "method": "GET", "header": [], "url": { "raw": "{{baseUrl}}/api/ap", "host": ["{{baseUrl}}"], "path": ["api","ap"] } }, "response": [] },
+        { "name": "GET - AP Full Demo (MUST RUN FIRST)", "request": { "method": "GET", "header": [], "url": { "raw": "{{baseUrl}}/api/ap/demo", "host": ["{{baseUrl}}"], "path": ["api","ap","demo"] } }, "response": [] },
+        {
+          "name": "POST - Write (always accepted)",
+          "request": { "method": "POST", "header": [{"key":"Content-Type","value":"application/json"}], "body": { "mode": "raw", "raw": "{\n  \"key\": \"inventory:phone\",\n  \"value\": \"100 units\"\n}", "options": {"raw":{"language":"json"}} }, "url": { "raw": "{{baseUrl}}/api/ap/write", "host": ["{{baseUrl}}"], "path": ["api","ap","write"] } },
+          "response": []
+        },
+        { "name": "GET - Read from any node", "request": { "method": "GET", "header": [], "url": { "raw": "{{baseUrl}}/api/ap/read/inventory:phone", "host": ["{{baseUrl}}"], "path": ["api","ap","read","inventory:phone"] } }, "response": [] },
+        {
+          "name": "POST - Partition node-4",
+          "request": { "method": "POST", "header": [], "url": { "raw": "{{baseUrl}}/api/ap/partition/node-4", "host": ["{{baseUrl}}"], "path": ["api","ap","partition","node-4"] } },
+          "response": []
+        },
+        {
+          "name": "POST - Write to main cluster (node-4 wont receive)",
+          "request": { "method": "POST", "header": [{"key":"Content-Type","value":"application/json"}], "body": { "mode": "raw", "raw": "{\n  \"key\": \"inventory:phone\",\n  \"value\": \"90 units (sold 10)\"\n}", "options": {"raw":{"language":"json"}} }, "url": { "raw": "{{baseUrl}}/api/ap/write", "host": ["{{baseUrl}}"], "path": ["api","ap","write"] } },
+          "response": []
+        },
+        {
+          "name": "POST - Write directly to node-4 (split brain!)",
+          "request": { "method": "POST", "header": [{"key":"Content-Type","value":"application/json"}], "body": { "mode": "raw", "raw": "{\n  \"key\": \"inventory:phone\",\n  \"value\": \"95 units (sold 5 on node-4)\",\n  \"nodeId\": \"node-4\"\n}", "options": {"raw":{"language":"json"}} }, "url": { "raw": "{{baseUrl}}/api/ap/write", "host": ["{{baseUrl}}"], "path": ["api","ap","write"] } },
+          "response": []
+        },
+        { "name": "GET - Read All Nodes (DATA DIVERGED!)", "request": { "method": "GET", "header": [], "url": { "raw": "{{baseUrl}}/api/ap/read-all/inventory:phone", "host": ["{{baseUrl}}"], "path": ["api","ap","read-all","inventory:phone"] } }, "response": [] },
+        {
+          "name": "POST - Split-Brain Write Demo",
+          "request": { "method": "POST", "header": [{"key":"Content-Type","value":"application/json"}], "body": { "mode": "raw", "raw": "{\n  \"key\": \"config:leader\",\n  \"mainValue\": \"node-1 is leader\",\n  \"partitionedNodeId\": \"node-4\",\n  \"partitionedValue\": \"node-4 is leader\"\n}", "options": {"raw":{"language":"json"}} }, "url": { "raw": "{{baseUrl}}/api/ap/split-brain", "host": ["{{baseUrl}}"], "path": ["api","ap","split-brain"] } },
+          "response": []
+        },
+        { "name": "POST - Heal node-4 (LWW conflict resolution)", "request": { "method": "POST", "header": [], "url": { "raw": "{{baseUrl}}/api/ap/heal/node-4", "host": ["{{baseUrl}}"], "path": ["api","ap","heal","node-4"] } }, "response": [] },
+        { "name": "GET - Read All After Heal (data converged)", "request": { "method": "GET", "header": [], "url": { "raw": "{{baseUrl}}/api/ap/read-all/inventory:phone", "host": ["{{baseUrl}}"], "path": ["api","ap","read-all","inventory:phone"] } }, "response": [] },
+        { "name": "POST - Reset AP", "request": { "method": "POST", "header": [], "url": { "raw": "{{baseUrl}}/api/ap/reset", "host": ["{{baseUrl}}"], "path": ["api","ap","reset"] } }, "response": [] }
+      ]
+    },
+    {
+      "name": "Consistency Levels (ONE TWO QUORUM ALL)",
+      "item": [
+        { "name": "GET - Available Levels", "request": { "method": "GET", "header": [], "url": { "raw": "{{baseUrl}}/api/consistency", "host": ["{{baseUrl}}"], "path": ["api","consistency"] } }, "response": [] },
+        {
+          "name": "POST - Write with ONE (fastest, least safe)",
+          "request": { "method": "POST", "header": [{"key":"Content-Type","value":"application/json"}], "body": { "mode": "raw", "raw": "{\n  \"key\": \"session:abc\",\n  \"value\": \"user-data\",\n  \"level\": \"ONE\"\n}", "options": {"raw":{"language":"json"}} }, "url": { "raw": "{{baseUrl}}/api/consistency/write", "host": ["{{baseUrl}}"], "path": ["api","consistency","write"] } },
+          "response": []
+        },
+        {
+          "name": "POST - Write with QUORUM (balanced, recommended)",
+          "request": { "method": "POST", "header": [{"key":"Content-Type","value":"application/json"}], "body": { "mode": "raw", "raw": "{\n  \"key\": \"session:abc\",\n  \"value\": \"user-data\",\n  \"level\": \"QUORUM\"\n}", "options": {"raw":{"language":"json"}} }, "url": { "raw": "{{baseUrl}}/api/consistency/write", "host": ["{{baseUrl}}"], "path": ["api","consistency","write"] } },
+          "response": []
+        },
+        {
+          "name": "POST - Write with ALL (strongest, slowest)",
+          "request": { "method": "POST", "header": [{"key":"Content-Type","value":"application/json"}], "body": { "mode": "raw", "raw": "{\n  \"key\": \"session:abc\",\n  \"value\": \"user-data\",\n  \"level\": \"ALL\"\n}", "options": {"raw":{"language":"json"}} }, "url": { "raw": "{{baseUrl}}/api/consistency/write", "host": ["{{baseUrl}}"], "path": ["api","consistency","write"] } },
+          "response": []
+        },
+        { "name": "GET - Read with ONE", "request": { "method": "GET", "header": [], "url": { "raw": "{{baseUrl}}/api/consistency/read/session:abc?level=ONE", "host": ["{{baseUrl}}"], "path": ["api","consistency","read","session:abc"], "query": [{"key":"level","value":"ONE"}] } }, "response": [] },
+        { "name": "GET - Read with QUORUM", "request": { "method": "GET", "header": [], "url": { "raw": "{{baseUrl}}/api/consistency/read/session:abc?level=QUORUM", "host": ["{{baseUrl}}"], "path": ["api","consistency","read","session:abc"], "query": [{"key":"level","value":"QUORUM"}] } }, "response": [] },
+        {
+          "name": "POST - Compare ALL Levels Side by Side",
+          "request": { "method": "POST", "header": [{"key":"Content-Type","value":"application/json"}], "body": { "mode": "raw", "raw": "{\n  \"key\": \"benchmark:data\",\n  \"value\": \"test-value-123\"\n}", "options": {"raw":{"language":"json"}} }, "url": { "raw": "{{baseUrl}}/api/consistency/compare", "host": ["{{baseUrl}}"], "path": ["api","consistency","compare"] } },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Vector Clock",
+      "item": [
+        { "name": "GET - All Clocks", "request": { "method": "GET", "header": [], "url": { "raw": "{{baseUrl}}/api/vector-clock", "host": ["{{baseUrl}}"], "path": ["api","vector-clock"] } }, "response": [] },
+        { "name": "GET - Vector Clock Full Demo", "request": { "method": "GET", "header": [], "url": { "raw": "{{baseUrl}}/api/vector-clock/demo", "host": ["{{baseUrl}}"], "path": ["api","vector-clock","demo"] } }, "response": [] },
+        {
+          "name": "POST - Local Event on node-A",
+          "request": { "method": "POST", "header": [{"key":"Content-Type","value":"application/json"}], "body": { "mode": "raw", "raw": "{\n  \"nodeId\": \"node-A\",\n  \"description\": \"write x=1\"\n}", "options": {"raw":{"language":"json"}} }, "url": { "raw": "{{baseUrl}}/api/vector-clock/event", "host": ["{{baseUrl}}"], "path": ["api","vector-clock","event"] } },
+          "response": []
+        },
+        {
+          "name": "POST - Send message node-A to node-B",
+          "request": { "method": "POST", "header": [{"key":"Content-Type","value":"application/json"}], "body": { "mode": "raw", "raw": "{\n  \"fromNode\": \"node-A\",\n  \"toNode\": \"node-B\",\n  \"message\": \"sync data\"\n}", "options": {"raw":{"language":"json"}} }, "url": { "raw": "{{baseUrl}}/api/vector-clock/send", "host": ["{{baseUrl}}"], "path": ["api","vector-clock","send"] } },
+          "response": []
+        },
+        {
+          "name": "POST - Compare two clocks (detect conflict)",
+          "request": { "method": "POST", "header": [{"key":"Content-Type","value":"application/json"}], "body": { "mode": "raw", "raw": "{\n  \"clockA\": { \"node-A\": 3, \"node-B\": 1 },\n  \"clockB\": { \"node-A\": 1, \"node-B\": 3 }\n}", "options": {"raw":{"language":"json"}} }, "url": { "raw": "{{baseUrl}}/api/vector-clock/compare", "host": ["{{baseUrl}}"], "path": ["api","vector-clock","compare"] } },
+          "response": []
+        },
+        {
+          "name": "POST - Compare (A happened before B)",
+          "request": { "method": "POST", "header": [{"key":"Content-Type","value":"application/json"}], "body": { "mode": "raw", "raw": "{\n  \"clockA\": { \"node-A\": 1, \"node-B\": 1 },\n  \"clockB\": { \"node-A\": 2, \"node-B\": 3 }\n}", "options": {"raw":{"language":"json"}} }, "url": { "raw": "{{baseUrl}}/api/vector-clock/compare", "host": ["{{baseUrl}}"], "path": ["api","vector-clock","compare"] } },
+          "response": []
+        },
+        { "name": "POST - Reset Vector Clocks", "request": { "method": "POST", "header": [], "url": { "raw": "{{baseUrl}}/api/vector-clock/reset", "host": ["{{baseUrl}}"], "path": ["api","vector-clock","reset"] } }, "response": [] }
+      ]
+    },
+    {
+      "name": "Network Partition Scenarios",
+      "item": [
+        { "name": "GET - Cluster Status", "request": { "method": "GET", "header": [], "url": { "raw": "{{baseUrl}}/api/partition", "host": ["{{baseUrl}}"], "path": ["api","partition"] } }, "response": [] },
+        { "name": "GET - Scenario 1: Single Node Failure", "request": { "method": "GET", "header": [], "url": { "raw": "{{baseUrl}}/api/partition/scenario/single-node?nodeId=node-3", "host": ["{{baseUrl}}"], "path": ["api","partition","scenario","single-node"], "query": [{"key":"nodeId","value":"node-3"}] } }, "response": [] },
+        { "name": "GET - Scenario 2: Split-Brain", "request": { "method": "GET", "header": [], "url": { "raw": "{{baseUrl}}/api/partition/scenario/split-brain", "host": ["{{baseUrl}}"], "path": ["api","partition","scenario","split-brain"] } }, "response": [] },
+        { "name": "GET - Scenario 3: Cascading Failure", "request": { "method": "GET", "header": [], "url": { "raw": "{{baseUrl}}/api/partition/scenario/cascading", "host": ["{{baseUrl}}"], "path": ["api","partition","scenario","cascading"] } }, "response": [] },
+        { "name": "GET - Scenario 4: Partial Partition", "request": { "method": "GET", "header": [], "url": { "raw": "{{baseUrl}}/api/partition/scenario/partial", "host": ["{{baseUrl}}"], "path": ["api","partition","scenario","partial"] } }, "response": [] },
+        { "name": "POST - Heal All Partitions", "request": { "method": "POST", "header": [], "url": { "raw": "{{baseUrl}}/api/partition/heal", "host": ["{{baseUrl}}"], "path": ["api","partition","heal"] } }, "response": [] },
+        { "name": "POST - Reset Partition Simulation", "request": { "method": "POST", "header": [], "url": { "raw": "{{baseUrl}}/api/partition/reset", "host": ["{{baseUrl}}"], "path": ["api","partition","reset"] } }, "response": [] }
+      ]
+    }
+  ]
+}
